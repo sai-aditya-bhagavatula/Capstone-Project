@@ -83,5 +83,9 @@ app.use((err, req, res, next) => {
   }
 
   //send server side error
-  res.status(500).json({ message: "error occurred", error: err.message || "Server side error" });
+  res.status(500).json({ 
+    message: "error occurred", 
+    error: err.message || "Server side error",
+    stack: process.env.NODE_ENV === 'production' ? null : err.stack 
+  });
 });

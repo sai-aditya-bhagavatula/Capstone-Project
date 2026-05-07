@@ -1,15 +1,16 @@
 import exp from "express";
 import { verifyToken } from "../middlewares/VerifyToken.js";
 import { ArticleModel } from "../models/ArticleModel.js";
+import asyncHandler from "express-async-handler";
 export const userApp = exp.Router();
 
 //Read articles of all authors
-userApp.get("/articles", verifyToken("USER"), async (req, res) => {
+userApp.get("/articles", verifyToken("USER"), asyncHandler(async (req, res) => {
   //read artcles
   const articlesList = await ArticleModel.find({ isArticleActive: true });
   //send res
   res.status(200).json({ message: "artciles", payload: articlesList });
-});
+}));
 
 //Add comment to an article
 userApp.put("/articles", verifyToken("USER"), async (req, res) => {

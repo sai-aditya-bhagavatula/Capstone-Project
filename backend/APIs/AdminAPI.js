@@ -2,24 +2,21 @@ import exp from "express";
 import { UserModel } from "../models/UserModel.js";
 import { ArticleModel } from "../models/ArticleModel.js";
 import { verifyToken } from "../middlewares/VerifyToken.js";
+import asyncHandler from "express-async-handler";
 
 export const adminApp = exp.Router();
 
 // Get dashboard stats
-adminApp.get("/dashboard-stats", verifyToken("ADMIN"), async (req, res) => {
-  try {
-    const totalUsers = await UserModel.countDocuments({ role: "USER" });
-    const totalAuthors = await UserModel.countDocuments({ role: "AUTHOR" });
-    const totalArticles = await ArticleModel.countDocuments();
+adminApp.get("/dashboard-stats", verifyToken("ADMIN"), asyncHandler(async (req, res) => {
+  const totalUsers = await UserModel.countDocuments({ role: "USER" });
+  const totalAuthors = await UserModel.countDocuments({ role: "AUTHOR" });
+  const totalArticles = await ArticleModel.countDocuments();
 
-    res.status(200).json({
-      message: "stats",
-      payload: { totalUsers, totalAuthors, totalArticles },
-    });
-  } catch (err) {
-    res.status(500).json({ message: "error occurred", error: err.message });
-  }
-});
+  res.status(200).json({
+    message: "stats",
+    payload: { totalUsers, totalAuthors, totalArticles },
+  });
+}));
 
 // Get all users and authors
 adminApp.get("/users", verifyToken("ADMIN"), async (req, res) => {

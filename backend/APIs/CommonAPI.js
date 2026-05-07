@@ -9,55 +9,47 @@ export const commonApp = exp.Router();
 import { upload } from "../config/multer.js";
 import { uploadToCloudinary } from "../config/cloudinaryUpload.js";
 import cloudinary from "../config/cloudinary.js";
+import asyncHandler from "express-async-handler";
 config();
 
 //Route for register
-commonApp.post("/users", upload.single("profileImageUrl"), async (req, res, next) => {
+commonApp.post("/users", upload.single("profileImageUrl"), asyncHandler(async (req, res) => {
   let cloudinaryResult;
-  try {
-    let allowedRoles = ["USER", "AUTHOR"];
-    //get user from req
-    const newUser = req.body;
-    console.log(newUser);
-    console.log(req.file);
+  let allowedRoles = ["USER", "AUTHOR"];
+  //get user from req
+  const newUser = req.body;
+  console.log(newUser);
+  console.log(req.file);
 
-    //check role
-    if (!allowedRoles.includes(newUser.role)) {
-      return res.status(400).json({ message: "Invalid role" });
-    }
-
-    //Upload image to cloudinary from memoryStorage
-    if (req.file) {
-      cloudinaryResult = await uploadToCloudinary(req.file.buffer);
-    }
-
-    // console.log("cloudinaryResult", cloudinaryResult);
-    //add CDN link(secure_url) of image to newUserObj
-    newUser.profileImageUrl = cloudinaryResult?.secure_url ?? "";
-    
-    //run validators manually
-    //hash password and replace plain with hashed one
-    newUser.password = await hash(newUser.password, 12);
-
-    //create New user document
-    const newUserDoc = new UserModel(newUser);
-
-    //save document
-    await newUserDoc.save();
-    //send res
-    res.status(201).json({ message: "User created" });
-  } catch (err) {
-    console.log("err is ", err);
-    //delete image from cloudinary
-    if (cloudinaryResult?.public_id) {
-      await cloudinary.uploader.destroy(cloudinaryResult.public_id);
-    }
-    next(err);
+  //check role
+  if (!allowedRoles.includes(newUser.role)) {
+    return res.status(400).json({ message: "Invalid role" });
   }
-});
+
+  //Upload image to cloudinary from memoryStorage
+  if (req.file) {
+    cloudinaryResult = await uploadToCloudinary(req.file.buffer);
+  }
+
+  // console.log("cloudinaryResult", cloudinaryResult);
+  //add CDN link(secure_url) of image to newUserObj
+  newUser.profileImageUrl = cloudinaryResult?.secure_url ?? "";
+
+  //run validators manually
+  //hash password and replace plain with hashed one
+  newUser.password = await hash(newUser.password, 12);
+
+  //create New user document
+  const newUserDoc = new UserModel(newUser);
+
+  //save document
+  await newUserDoc.save();
+  //send res
+  res.status(201).json({ message: "User created" });
+}));
 
 //Route for Login(USER, AUTHOR and ADMIN)
-commonApp.post("/login", async (req, res) => {
+commonApp.post("/login", asyncHandler(async (req, res) => {
   //console.log(req.body)
   //get user cred obj
   const { email, password } = req.body;
@@ -101,7 +93,7 @@ commonApp.post("/login", async (req, res) => {
 
   //send res
   res.status(200).json({ message: "login success", payload: userObj });
-});
+}));
 
 //Route for Logout
 commonApp.get("/logout", (req, res) => {

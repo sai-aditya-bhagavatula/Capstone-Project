@@ -2,10 +2,11 @@ import exp from "express";
 import { UserModel } from "../models/UserModel.js";
 import { ArticleModel } from "../models/ArticleModel.js";
 import { verifyToken } from "../middlewares/VerifyToken.js";
+import asyncHandler from "express-async-handler";
 export const authorApp = exp.Router();
 
 //Write article (protected route)
-authorApp.post("/article", verifyToken("AUTHOR"), async (req, res) => {
+authorApp.post("/article", verifyToken("AUTHOR"), asyncHandler(async (req, res) => {
   //get articleObj from client
   const articleObj = req.body;
   //get user from decoded token
@@ -27,7 +28,7 @@ authorApp.post("/article", verifyToken("AUTHOR"), async (req, res) => {
   await articleDoc.save();
   //send res
   res.status(201).json({ message: "Article published successfully" });
-});
+}));
 
 //Read own articles
 authorApp.get("/articles", verifyToken("AUTHOR"), async (req, res) => {
