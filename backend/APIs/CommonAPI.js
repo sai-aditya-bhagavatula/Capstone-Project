@@ -33,8 +33,8 @@ commonApp.post("/users", upload.single("profileImageUrl"), async (req, res, next
 
     // console.log("cloudinaryResult", cloudinaryResult);
     //add CDN link(secure_url) of image to newUserObj
-    newUser.profileImageUrl = cloudinaryResult?.secure_url;
-
+    newUser.profileImageUrl = cloudinaryResult?.secure_url ?? "";
+    
     //run validators manually
     //hash password and replace plain with hashed one
     newUser.password = await hash(newUser.password, 12);

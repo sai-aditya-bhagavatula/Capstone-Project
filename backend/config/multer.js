@@ -9,12 +9,8 @@ export const upload = multer({
   },
   //for security validation
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === "image/jpeg" || file.mimetype === "image/png") {
-      cb(null, true);
-    } else {
-      const err = new Error("Only JPG and PNG allowed");
-      err.status = 400;
-      cb(err, false);
-    }
+    const allowed = ["image/jpeg","image/png","image/jpg"];
+    if (allowed.includes(file.mimetype)) { cb(null, true); }
+    else { cb(Object.assign(new Error("Only JPG/PNG allowed"),{status:400})); }
   },
 });

@@ -13,10 +13,7 @@ config();
 const app = exp();
 //enable cors
 app.use(cors({
-  origin: [
-    'https://capstone-project-eight-gray.vercel.app',
-    'http://localhost:5173'
-  ],
+  origin: [process.env.FRONTEND_URL || 'http://localhost:5173'],
   credentials: true
 }))
 //add cookie parser middeleware
@@ -33,6 +30,11 @@ app.use("/auth", commonApp);
 //assign port
 const port = process.env.PORT || 4000;
 app.listen(port, () => console.log(`server listening on ${port}..`));
+
+//health check endpoint
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 //connect to db
 const connectDB = async () => {
